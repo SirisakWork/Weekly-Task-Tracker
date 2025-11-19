@@ -1,0 +1,278 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\froman\fcharset0 Times-Roman;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf0 \expnd0\expndtw0\kerning0
+// Key \uc0\u3607 \u3637 \u3656 \u3651 \u3594 \u3657 \u3651 \u3609 \u3585 \u3634 \u3619 \u3648 \u3585 \u3655 \u3610 \u3586 \u3657 \u3629 \u3617 \u3641 \u3621 \u3651 \u3609  Local Storage\
+const STORAGE_KEY = 'weeklyTasks';\
+\
+// \uc0\u3629 \u3634 \u3619 \u3660 \u3648 \u3619 \u3618 \u3660 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3648 \u3585 \u3655 \u3610 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \u3607 \u3633 \u3657 \u3591 \u3627 \u3617 \u3604 \
+let tasks = []; \
+\
+// \uc0\u3619 \u3633 \u3610 \u3629 \u3657 \u3634 \u3591 \u3629 \u3636 \u3591 \u3606 \u3638 \u3591 \u3615 \u3629 \u3619 \u3660 \u3617 \u3649 \u3621 \u3632 \u3626 \u3656 \u3623 \u3609 \u3605 \u3634 \u3619 \u3634 \u3591 \
+const taskForm = document.getElementById('taskForm');\
+const taskTableBody = document.querySelector('#taskTable tbody');\
+\
+// \uc0\u3619 \u3633 \u3610 \u3629 \u3657 \u3634 \u3591 \u3629 \u3636 \u3591 \u3606 \u3638 \u3591  Element \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3585 \u3634 \u3619 \u3588 \u3633 \u3604 \u3585 \u3619 \u3629 \u3591 \u3649 \u3621 \u3632 \u3585 \u3634 \u3619 \u3592 \u3633 \u3604 \u3648 \u3619 \u3637 \u3618 \u3591 \
+const filterType = document.getElementById('filterType');\
+const filterStatus = document.getElementById('filterStatus');\
+const sortProperty = document.getElementById('sortProperty');\
+const sortOrder = document.getElementById('sortOrder');\
+\
+// \uc0\u3605 \u3633 \u3623 \u3649 \u3611 \u3619 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3605 \u3633 \u3623 \u3648 \u3621 \u3639 \u3629 \u3585 \u3626 \u3606 \u3634 \u3609 \u3632 \u3649 \u3621 \u3632 \u3611 \u3619 \u3632 \u3648 \u3616 \u3607 \
+const statusOptions = ["To Do", "Doing", "Feedback", "Edit", "Update", "Done"];\
+const typeOptions = ["Graphic", "Mobile App", "Salepage", "Website", "Logo", "Video"]; \
+\
+// \uc0\u3648 \u3614 \u3636 \u3656 \u3617  Event Listener \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3585 \u3634 \u3619 \u3648 \u3611 \u3621 \u3637 \u3656 \u3618 \u3609 \u3649 \u3611 \u3621 \u3591 \u3651 \u3609 \u3594 \u3656 \u3629 \u3591 \u3585 \u3619 \u3629 \u3591 \u3649 \u3621 \u3632 \u3592 \u3633 \u3604 \u3648 \u3619 \u3637 \u3618 \u3591 \
+filterType.addEventListener('change', renderTasks);\
+filterStatus.addEventListener('change', renderTasks);\
+sortProperty.addEventListener('change', renderTasks);\
+sortOrder.addEventListener('change', renderTasks);\
+\
+\
+// --- \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3585 \u3634 \u3619 \u3592 \u3633 \u3604 \u3585 \u3634 \u3619  Local Storage ---\
+\
+function loadTasks() \{\
+    const storedTasks = localStorage.getItem(STORAGE_KEY);\
+    if (storedTasks) \{\
+        tasks = JSON.parse(storedTasks);\
+    \}\
+    renderTasks();\
+\}\
+\
+function saveTasks() \{\
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));\
+\}\
+\
+// --- \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3627 \u3621 \u3633 \u3585 \u3586 \u3629 \u3591 \u3649 \u3629 \u3611 \u3614 \u3621 \u3636 \u3648 \u3588 \u3594 \u3633 \u3609  ---\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3648 \u3614 \u3636 \u3656 \u3617 \u3591 \u3634 \u3609 \u3651 \u3627 \u3617 \u3656 \
+taskForm.addEventListener('submit', function(event) \{\
+    event.preventDefault();\
+\
+    const newTask = \{\
+        brand: document.getElementById('brand').value.trim(),\
+        type: document.getElementById('type').value,\
+        status: document.getElementById('status').value,\
+        detail: document.getElementById('detail').value.trim()\
+    \};\
+\
+    tasks.push(newTask);\
+    saveTasks(); \
+    renderTasks();\
+    taskForm.reset();\
+\});\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3626 \u3619 \u3657 \u3634 \u3591  HTML \u3586 \u3629 \u3591  Status Chip\
+function createStatusChip(status, index) \{\
+    const className = 'status-' + status.replace(/\\s/g, '-');\
+    \
+    let statusDropdown = `<select class="status-selector" data-task-index="$\{index\}">`;\
+    statusOptions.forEach(option => \{\
+        const selected = (option === status) ? 'selected' : '';\
+        statusDropdown += `<option value="$\{option\}" $\{selected\}>$\{option\}</option>`;\
+    \});\
+    statusDropdown += `</select>`;\
+\
+    return `<span class="status-chip $\{className\}">$\{status\}</span> $\{statusDropdown\}`;\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3626 \u3619 \u3657 \u3634 \u3591  Input/Select Field \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3649 \u3585 \u3657 \u3652 \u3586 \u3586 \u3657 \u3629 \u3617 \u3641 \u3621 \
+function createEditableCell(text, property, index) \{\
+    let inputHTML = '';\
+    \
+    // \uc0\u3585 \u3635 \u3627 \u3609 \u3604 \u3594 \u3609 \u3636 \u3604 \u3586 \u3629 \u3591  Input \u3605 \u3634 \u3617 \u3588 \u3640 \u3603 \u3626 \u3617 \u3610 \u3633 \u3605 \u3636 \
+    if (property === 'brand' || property === 'detail') \{\
+        const elementType = (property === 'detail') ? 'textarea' : 'input';\
+        const rows = (property === 'detail') ? 'rows="3"' : '';\
+\
+        // \uc0\u3651 \u3594 \u3657  text.replace(/"/g, '&quot;') \u3648 \u3614 \u3639 \u3656 \u3629 \u3611 \u3657 \u3629 \u3591 \u3585 \u3633 \u3609 \u3611 \u3633 \u3597 \u3627 \u3634  quote \u3651 \u3609  HTML attribute\
+        inputHTML = `<$\{elementType\} $\{rows\} \
+                     class="editable-input" \
+                     data-index="$\{index\}" \
+                     data-property="$\{property\}" \
+                     value="$\{text.replace(/"/g, '&quot;')\}" \
+                     placeholder="$\{text\}">$\{property === 'detail' ? text : ''\}</$\{elementType\}>`;\
+        \
+    \} else if (property === 'type') \{\
+        // \uc0\u3626 \u3635 \u3627 \u3619 \u3633 \u3610  Type \u3651 \u3594 \u3657  Select (Dropdown)\
+        inputHTML = `<select class="editable-select" data-index="$\{index\}" data-property="$\{property\}">`;\
+        typeOptions.forEach(option => \{\
+            const selected = (option === text) ? 'selected' : '';\
+            inputHTML += `<option value="$\{option\}" $\{selected\}>$\{option\}</option>`;\
+        \});\
+        inputHTML += `</select>`;\
+    \}\
+\
+    // \uc0\u3626 \u3619 \u3657 \u3634 \u3591  cell \u3607 \u3637 \u3656 \u3626 \u3634 \u3617 \u3634 \u3619 \u3606 \u3588 \u3621 \u3636 \u3585 \u3648 \u3614 \u3639 \u3656 \u3629 \u3649 \u3585 \u3657 \u3652 \u3586 \
+    return `<span class="editable-text" \
+                  data-index="$\{index\}" \
+                  data-property="$\{property\}">$\{text\}</span>\
+            <div class="edit-field" style="display:none;">$\{inputHTML\}</div>`;\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3592 \u3633 \u3604 \u3648 \u3619 \u3637 \u3618 \u3591 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \
+function sortTasks(tasksArray, property, order) \{\
+    tasksArray.sort((a, b) => \{\
+        const valA = a[property].toUpperCase();\
+        const valB = b[property].toUpperCase();\
+\
+        let comparison = 0;\
+        \
+        if (valA > valB) \{\
+            comparison = 1;\
+        \} else if (valA < valB) \{\
+            comparison = -1;\
+        \}\
+\
+        return order === 'desc' ? comparison * -1 : comparison;\
+    \});\
+    return tasksArray;\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3649 \u3626 \u3604 \u3591 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \u3651 \u3609 \u3605 \u3634 \u3619 \u3634 \u3591  (\u3619 \u3623 \u3617  Filter \u3649 \u3621 \u3632  Sort)\
+function renderTasks() \{\
+    // 1. \uc0\u3619 \u3633 \u3610 \u3588 \u3656 \u3634 \u3605 \u3633 \u3623 \u3585 \u3619 \u3629 \u3591 \u3649 \u3621 \u3632 \u3592 \u3633 \u3604 \u3648 \u3619 \u3637 \u3618 \u3591 \u3611 \u3633 \u3592 \u3592 \u3640 \u3610 \u3633 \u3609 \
+    const currentTypeFilter = filterType.value;\
+    const currentStatusFilter = filterStatus.value;\
+    const currentSortProperty = sortProperty.value;\
+    const currentSortOrder = sortOrder.value;\
+    \
+    // 2. \uc0\u3588 \u3633 \u3604 \u3585 \u3619 \u3629 \u3591 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \
+    let processedTasks = tasks.filter(task => \{\
+        const typeMatch = currentTypeFilter === '' || task.type === currentTypeFilter;\
+        const statusMatch = currentStatusFilter === '' || task.status === currentStatusFilter;\
+        return typeMatch && statusMatch;\
+    \});\
+    \
+    // 3. \uc0\u3592 \u3633 \u3604 \u3648 \u3619 \u3637 \u3618 \u3591 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \u3607 \u3637 \u3656 \u3606 \u3641 \u3585 \u3588 \u3633 \u3604 \u3585 \u3619 \u3629 \u3591 \u3649 \u3621 \u3657 \u3623 \
+    processedTasks = sortTasks(processedTasks, currentSortProperty, currentSortOrder);\
+\
+    // 4. \uc0\u3649 \u3626 \u3604 \u3591 \u3612 \u3621 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3607 \u3637 \u3656 \u3606 \u3641 \u3585 \u3611 \u3619 \u3632 \u3617 \u3623 \u3621 \u3612 \u3621 \
+    taskTableBody.innerHTML = '';\
+\
+    if (processedTasks.length === 0) \{\
+        const row = taskTableBody.insertRow();\
+        const cell = row.insertCell();\
+        cell.colSpan = 5;\
+        cell.textContent = "\uc0\u3652 \u3617 \u3656 \u3614 \u3610 \u3619 \u3634 \u3618 \u3585 \u3634 \u3619 \u3591 \u3634 \u3609 \u3607 \u3637 \u3656 \u3605 \u3619 \u3591 \u3585 \u3633 \u3610 \u3605 \u3633 \u3623 \u3585 \u3619 \u3629 \u3591 ";\
+        cell.style.textAlign = 'center';\
+        cell.style.fontStyle = 'italic';\
+        \
+    \} else \{\
+        processedTasks.forEach(task => \{\
+            // \uc0\u3626 \u3635 \u3588 \u3633 \u3597 : \u3627 \u3634  index \u3604 \u3633 \u3657 \u3591 \u3648 \u3604 \u3636 \u3617 \u3586 \u3629 \u3591 \u3591 \u3634 \u3609 \u3651 \u3609 \u3629 \u3634 \u3619 \u3660 \u3648 \u3619 \u3618 \u3660  tasks \u3648 \u3614 \u3639 \u3656 \u3629 \u3651 \u3627 \u3657 \u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3649 \u3585 \u3657 \u3652 \u3586 /\u3621 \u3610 \u3607 \u3635 \u3591 \u3634 \u3609 \u3606 \u3641 \u3585 \u3605 \u3657 \u3629 \u3591 \
+            const originalIndex = tasks.findIndex(t => \
+                t.brand === task.brand && t.type === task.type && t.detail === task.detail\
+            );\
+            \
+            const row = taskTableBody.insertRow();\
+            \
+            // Brand (\uc0\u3607 \u3635 \u3651 \u3627 \u3657 \u3649 \u3585 \u3657 \u3652 \u3586 \u3652 \u3604 \u3657 )\
+            const brandCell = row.insertCell();\
+            brandCell.innerHTML = createEditableCell(task.brand, 'brand', originalIndex);\
+\
+            // Type (\uc0\u3607 \u3635 \u3651 \u3627 \u3657 \u3649 \u3585 \u3657 \u3652 \u3586 \u3652 \u3604 \u3657 )\
+            const typeCell = row.insertCell();\
+            typeCell.innerHTML = createEditableCell(task.type, 'type', originalIndex);\
+\
+            // Status (Dropdown/Chip) - \uc0\u3651 \u3594 \u3657  originalIndex\
+            const statusCell = row.insertCell();\
+            statusCell.innerHTML = createStatusChip(task.status, originalIndex); \
+\
+            // Detail (\uc0\u3607 \u3635 \u3651 \u3627 \u3657 \u3649 \u3585 \u3657 \u3652 \u3586 \u3652 \u3604 \u3657 )\
+            const detailCell = row.insertCell();\
+            detailCell.innerHTML = createEditableCell(task.detail, 'detail', originalIndex);\
+\
+            const actionCell = row.insertCell();\
+            const deleteButton = document.createElement('button');\
+            deleteButton.textContent = '\uc0\u3621 \u3610 ';\
+            deleteButton.classList.add('delete-btn');\
+            deleteButton.onclick = () => deleteTask(originalIndex); // \uc0\u3651 \u3594 \u3657  originalIndex\
+            actionCell.appendChild(deleteButton);\
+        \});\
+    \}\
+\
+    // 5. \uc0\u3648 \u3614 \u3636 \u3656 \u3617  Event Listeners \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3585 \u3634 \u3619 \u3649 \u3585 \u3657 \u3652 \u3586 \
+    attachEditListeners();\
+\
+    // Event Listener \uc0\u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3585 \u3634 \u3619 \u3629 \u3633 \u3611 \u3648 \u3604 \u3605 \u3626 \u3606 \u3634 \u3609 \u3632  (Status)\
+    document.querySelectorAll('.status-selector').forEach(selector => \{\
+        selector.addEventListener('change', updateTaskStatus);\
+    \});\
+\}\
+\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3649 \u3609 \u3610  Event Listener \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3585 \u3634 \u3619 \u3649 \u3585 \u3657 \u3652 \u3586 \
+function attachEditListeners() \{\
+    // 1. \uc0\u3607 \u3635 \u3651 \u3627 \u3657 \u3586 \u3657 \u3629 \u3588 \u3623 \u3634 \u3617 \u3606 \u3641 \u3585 \u3588 \u3621 \u3636 \u3585 \u3652 \u3604 \u3657 \
+    document.querySelectorAll('.editable-text').forEach(span => \{\
+        span.addEventListener('click', function() \{\
+            this.style.display = 'none';\
+            this.nextElementSibling.style.display = 'block';\
+\
+            const inputField = this.nextElementSibling.querySelector('input, select, textarea');\
+            if (inputField) inputField.focus();\
+        \});\
+    \});\
+\
+    // 2. \uc0\u3592 \u3633 \u3604 \u3585 \u3634 \u3619 \u3648 \u3617 \u3639 \u3656 \u3629 \u3617 \u3637 \u3585 \u3634 \u3619 \u3648 \u3611 \u3621 \u3637 \u3656 \u3618 \u3609 \u3649 \u3611 \u3621 \u3591 \u3586 \u3657 \u3629 \u3617 \u3641 \u3621 \u3651 \u3609 \u3594 \u3656 \u3629 \u3591  Input/Select\
+    document.querySelectorAll('.editable-input, .editable-select').forEach(field => \{\
+        field.addEventListener('blur', saveEditedData);\
+        if (field.tagName === 'SELECT') \{\
+             field.addEventListener('change', saveEditedData);\
+        \}\
+    \});\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3610 \u3633 \u3609 \u3607 \u3638 \u3585 \u3586 \u3657 \u3629 \u3617 \u3641 \u3621 \u3607 \u3637 \u3656 \u3649 \u3585 \u3657 \u3652 \u3586 \
+function saveEditedData(event) \{\
+    const field = event.target;\
+    const index = parseInt(field.getAttribute('data-index'));\
+    const property = field.getAttribute('data-property');\
+    const newValue = field.value.trim();\
+\
+    // \uc0\u3611 \u3657 \u3629 \u3591 \u3585 \u3633 \u3609 \u3585 \u3634 \u3619 \u3610 \u3633 \u3609 \u3607 \u3638 \u3585 \u3606 \u3657 \u3634 \u3588 \u3656 \u3634 \u3652 \u3617 \u3656 \u3648 \u3611 \u3621 \u3637 \u3656 \u3618 \u3609 \u3649 \u3611 \u3621 \u3591 \
+    if (tasks[index] && tasks[index][property] === newValue) \{\
+        field.parentNode.style.display = 'none';\
+        field.parentNode.previousElementSibling.style.display = 'block';\
+        return;\
+    \}\
+\
+    if (tasks[index]) \{\
+        tasks[index][property] = newValue;\
+        saveTasks();\
+        renderTasks();\
+        console.log(`Task $\{index\} property $\{property\} updated to: $\{newValue\}`);\
+    \}\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3629 \u3633 \u3611 \u3648 \u3604 \u3605 \u3626 \u3606 \u3634 \u3609 \u3632 \u3591 \u3634 \u3609 \
+function updateTaskStatus(event) \{\
+    const selector = event.target;\
+    const index = parseInt(selector.getAttribute('data-task-index')); \
+    const newStatus = selector.value;\
+    \
+    if (tasks[index]) \{\
+        tasks[index].status = newStatus;\
+        saveTasks(); \
+        renderTasks();\
+    \}\
+\}\
+\
+// \uc0\u3615 \u3633 \u3591 \u3585 \u3660 \u3594 \u3633 \u3609 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610 \u3621 \u3610 \u3591 \u3634 \u3609 \
+function deleteTask(index) \{\
+    if (confirm(`\uc0\u3588 \u3640 \u3603 \u3605 \u3657 \u3629 \u3591 \u3585 \u3634 \u3619 \u3621 \u3610 \u3591 \u3634 \u3609 \u3586 \u3629 \u3591 \u3649 \u3610 \u3619 \u3609 \u3604 \u3660  "$\{tasks[index].brand\}" \u3651 \u3594 \u3656 \u3627 \u3619 \u3639 \u3629 \u3652 \u3617 \u3656 ?`)) \{\
+        tasks.splice(index, 1);\
+        saveTasks(); \
+        renderTasks();\
+    \}\
+\}\
+\
+\
+// *** \uc0\u3648 \u3619 \u3636 \u3656 \u3617 \u3605 \u3657 \u3609 \u3585 \u3634 \u3619 \u3607 \u3635 \u3591 \u3634 \u3609 \u3586 \u3629 \u3591 \u3649 \u3629 \u3611 : \u3648 \u3619 \u3637 \u3618 \u3585 \u3650 \u3627 \u3621 \u3604 \u3591 \u3634 \u3609 \u3607 \u3633 \u3609 \u3607 \u3637 \u3648 \u3617 \u3639 \u3656 \u3629 \u3627 \u3609 \u3657 \u3634 \u3648 \u3623 \u3655 \u3610 \u3650 \u3627 \u3621 \u3604 \u3648 \u3626 \u3619 \u3655 \u3592  ***\
+loadTasks();}
